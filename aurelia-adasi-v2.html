@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia Adası - Creative Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;font:14px Outfit,system-ui,sans-serif;color:#0f2f3d;background:#bfe6ee}
+canvas{display:block;touch-action:none}
+.cam{position:fixed;z-index:5;background:rgba(255,255,255,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);border-radius:18px;box-shadow:0 10px 30px rgba(12,60,80,.18)}
+#sol{left:14px;top:14px;bottom:14px;width:250px;display:flex;flex-direction:column;padding:14px}
+h1{font-size:20px;line-height:1.2;margin-bottom:10px}
+#liste{overflow:auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:10px}
+button:hover{background:rgba(255,255,255,.7)}
+button:focus-visible{outline:2px solid #0b7285}
+.kisi{display:grid;grid-template-columns:12px 1fr;gap:0 8px;text-align:left;width:100%;padding:6px}
+.kisi i{width:12px;height:12px;border-radius:50%;margin-top:4px}
+.kisi small{grid-column:2;opacity:.75}
+.secili{background:#fff}
+#sag{right:14px;top:14px;width:260px;padding:18px;display:none}
+#sag p{margin:6px 0}
+.st{margin-top:10px}
+.st div{display:flex;justify-content:space-between}
+progress{width:100%;height:7px;accent-color:#0b7285}
+#takip{width:100%;margin-top:14px;padding:10px;background:#0f4c5c;color:#fff}
+#takip:hover{background:#0b7285}
+#alt{bottom:14px;left:calc(50% + 125px);transform:translateX(-50%);display:flex;gap:4px;padding:6px;white-space:nowrap}
+#alt button{padding:9px 13px}
+#alt .acik{background:#0f4c5c;color:#fff}
+.etiket{position:fixed;left:0;top:0;z-index:2;pointer-events:none;text-align:center;background:rgba(255,255,255,.88);border-radius:8px;padding:2px 7px;font-size:11px;line-height:1.25;white-space:nowrap}
+.etiket b{display:block;font-size:12px}
+.bina{background:#0f4c5c;color:#fff;font-size:12px}
+@media(max-width:700px){
+#sol{top:auto;bottom:68px;right:8px;left:8px;width:auto;height:24vh}
+#sag{right:8px;top:8px;width:220px;padding:12px}
+#alt{left:50%;bottom:8px;font-size:12px}
+#alt button{padding:8px}
+}
+input,select{font:inherit;width:100%;padding:6px 8px;border-radius:9px;border:1px solid #9bc;background:#fff;color:#0f2f3d;margin-top:6px}
+.ana{background:#0f4c5c;color:#fff;padding:8px;margin-top:6px}.ana:hover{background:#0b7285}
+#form{display:none;margin-top:4px}#form input[type=color]{height:34px;padding:2px}
+#liste{flex:1;min-height:60px;margin-top:6px}
+#sag{max-height:calc(100vh - 230px);overflow:auto}
+#log{right:14px;bottom:14px;width:260px;padding:10px}#log summary{cursor:pointer;font-weight:700}#log ul{list-style:none;height:120px;overflow:auto;font-size:12px}
+#alt{left:278px;right:288px;transform:none;margin:auto;width:max-content;max-width:calc(100% - 566px);flex-wrap:wrap;justify-content:center}
+#alt select{width:auto;margin:0}
+.uzak span{display:none}
+@media(max-width:900px){#sol{top:auto;bottom:118px;left:8px;right:8px;width:auto;height:30vh}#alt{left:8px;right:8px;bottom:8px;max-width:none;font-size:12px}#log{top:8px;left:8px;right:auto;bottom:auto;width:160px}#sag{top:8px;right:8px;width:210px;max-height:44vh;padding:10px}}
+</style>
+</head>
+<body>
+<aside id="sol" class="cam"><h1>Aurelia Adası - Creative Agency</h1>
+<div id="sayi"></div><input id="ara" placeholder="Ad veya unvan ara" aria-label="Ara"><select id="filtre" aria-label="Departman filtresi"><option value="">Tüm departmanlar</option></select>
+<button class="ana" id="ekle">+ Yeni Çalışan Ekle</button>
+<form id="form"><input id="fAd" placeholder="Ad" required maxlength="20"><input id="fUnvan" placeholder="Unvan" required maxlength="30"><select id="fDep" aria-label="Departman"></select><input id="fRenk" type="color" value="#e64980" aria-label="Karakter rengi"><button class="ana">Sahneye ekle</button></form>
+<div id="liste"></div><button id="sifirla">Varsayılana Dön</button></aside>
+<aside id="sag" class="cam">
+<p><b>EKİP ÜYESİ</b></p><h1 id="kAd"></h1>
+<p id="kGorev"></p><p>Departman: <b id="kDep"></b></p><p>Durum: <b id="kIs"></b></p>
+<div class="st"><div><span>Tamamlanan İş</span><b id="v0"></b></div></div>
+<div class="st"><div><span>Verimlilik</span><b id="v1"></b></div><progress id="p1" max="100"></progress></div>
+<div class="st"><div><span>Enerji</span><b id="v2"></b></div><progress id="p2" max="100"></progress></div>
+<select id="komut" aria-label="Durum değiştir"><option value="">Durum değiştir…</option><option value="work">Masaya Gönder</option><option value="break">Mola Verdir</option><option value="meet">Toplantıya Çağır</option><option value="stroll">Yürüyüşe Çıkar</option></select>
+<form id="gForm"><input id="gorev" placeholder="Yeni görev ata..." maxlength="40" required><button class="ana">Görevi ata</button></form>
+<button id="takip" class="ana">Takip Et / Kapat</button><button id="sil">Çalışanı Sil</button>
+</aside>
+<details id="log" class="cam" open><summary>Canlı Aktivite</summary><ul id="akis"></ul></details>
+<nav id="alt" class="cam">
+<button id="yakin">+ Yakınlaş</button><button id="uzak">- Uzaklaş</button>
+<button id="don">Otomatik döndür</button><button id="tum">Tüm şehir</button><button id="dur">Simülasyonu Duraklat</button>
+<select id="zaman" aria-label="Zaman"><option value="gun">Gündüz</option><option value="batim">Gün Batımı</option><option value="gece">Gece</option><option value="gercek">Gerçek Zamanlı</option></select>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+if(!window.THREE||!THREE.OrbitControls){document.body.innerHTML='<p style="padding:30px">3D kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>';throw new Error('three yok')}
+const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a),sec_=a=>a[Math.random()*a.length|0];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe6ee);scene.fog=new THREE.Fog(0xbfe6ee,150,330);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.5,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const HOME=V(0,70,88),controls=new THREE.OrbitControls(camera,renderer.domElement);
+camera.position.copy(HOME);controls.enableDamping=true;controls.maxPolarAngle=1.45;controls.minDistance=8;controls.maxDistance=180;controls.autoRotateSpeed=.6;
+scene.add(new THREE.HemisphereLight(0xeaf8ff,0x8a9a6a,.7));
+const hemi=scene.children[scene.children.length-1];
+const sun=new THREE.DirectionalLight(0xfff0d6,.75);sun.position.set(40,70,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,far:180});scene.add(sun);
+
+const mats={};
+const mat=(c,o=1)=>mats[c+'_'+o]||(mats[c+'_'+o]=new THREE.MeshLambertMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o===1,side:o<1?THREE.DoubleSide:THREE.FrontSide}));
+function mesh(g,c,x,y,z,p=scene,o=1){const m=new THREE.Mesh(g,mat(c,o));m.position.set(x,y,z);m.castShadow=o===1;m.receiveShadow=true;p.add(m);return m}
+const box=(w,h,d,c,x,y,z,p,o)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p,o);
+const cyl=(a,b,h,c,x,y,z,p,s=32)=>mesh(new THREE.CylinderGeometry(a,b,h,s),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>mesh(new THREE.SphereGeometry(r,16,12),c,x,y,z,p);
+const polar=(a,r,y=0)=>V(Math.sin(a)*r,y,Math.cos(a)*r);
+
+// Deniz ve ada (zemin yüzeyi y=0)
+const seaGeo=new THREE.PlaneGeometry(600,600,100,100);seaGeo.rotateX(-Math.PI/2);
+const sea=new THREE.Mesh(seaGeo,new THREE.MeshPhongMaterial({color:0x2497b5,shininess:90,flatShading:true}));
+sea.position.y=-2.2;scene.add(sea);
+cyl(44,47,2.4,0xecd9a6,0,-1.6,0,scene,64);
+cyl(41,42,.5,0x86bd62,0,-.25,0,scene,64);
+function disk(r1,r2,c,y){const m=mesh(new THREE.RingGeometry(r1,r2,64),c,0,y,0);m.rotation.x=-Math.PI/2;m.castShadow=false}
+disk(0,6,0xd9d2c3,.04);disk(12.5,15.5,0xcfc6b4,.05);
+
+// Kubbeli buluşma çardağı
+for(let i=0;i<6;i++){const p=polar(i*Math.PI/3+Math.PI/6,4.6);cyl(.25,.3,4,0xf7f3ea,p.x,2,p.z)}
+cyl(5.2,5.2,.35,0xf7f3ea,0,4.15,0);
+mesh(new THREE.SphereGeometry(4.6,32,12,0,Math.PI*2,0,Math.PI/2),0x3aa6a0,0,4.3,0,scene,.6);
+ball(.4,0xf2b84b,0,9.1,0);
+
+const labels=[];
+function label(html,cls,obj,h,click){const d=document.createElement('div');d.className='etiket '+cls;d.innerHTML=html;document.body.appendChild(d);labels.push({d,obj,h});return d}
+
+// Departman binaları, yollar, havuzlar, banklar, ağaçlar
+const DEPS=['Strateji','Tasarım','Yazılım','İçerik','Pazarlama','Finans'],RENK=[0x4c6ef5,0xe8590c,0x0b7285,0xae3ec9,0xd6336c,0x2b8a3e];
+const jets=[],bld=[];
+DEPS.forEach((ad,i)=>{
+const a=i*Math.PI/3,b=new THREE.Group();b.position.copy(polar(a,27));b.rotation.y=a+Math.PI;scene.add(b);
+const yol=box(2.6,.1,17,0xcfc6b4,0,0,0);yol.position.copy(polar(a,13,.02));yol.rotation.y=a;
+box(12,.2,10,0xe9e4da,0,.05,0,b);
+box(12,4.6,.12,0x9fd8ee,0,2.4,-5,b,.35);
+[-6,6].forEach(x=>box(.12,4.6,10,0x9fd8ee,x,2.4,0,b,.25));
+[-4.2,4.2].forEach(x=>box(3.6,4.6,.1,0x9fd8ee,x,2.4,5,b,.2));
+[-6,-2.4,2.4,6].forEach(x=>[-5,5].forEach(z=>box(.25,4.8,.25,0xffffff,x,2.4,z,b)));
+box(12.6,.2,10.6,0xbfe8f5,0,4.9,0,b,.15);
+[-5.2,5.2].forEach(z=>box(12.8,.45,.4,RENK[i],0,4.9,z,b));
+bld.push(b);label(ad,'bina',b,6);
+const c=a+Math.PI/6,h=polar(c,8.8);
+cyl(2,2.2,.5,0xf7f3ea,h.x,.25,h.z);cyl(1.7,1.7,.52,0x4fc3dc,h.x,.27,h.z);
+jets.push(cyl(.08,.2,1.6,0xdff8ff,h.x,1.2,h.z));
+const k=new THREE.Group();k.position.copy(polar(c,17));k.rotation.y=c+Math.PI;scene.add(k);
+box(3,.18,.8,0x9c6b40,0,.6,0,k);box(3,.7,.12,0x9c6b40,0,1.1,-.4,k);[-1.2,1.2].forEach(x=>box(.15,.6,.6,0x444444,x,.3,0,k));
+[[24,-.06],[30,.07],[36,-.08],[38,.1],[21,.05]].forEach(([r,d])=>{const p=polar(c+d,r),s=rnd(.8,1.3);
+cyl(.22,.3,2*s,0x8a5a36,p.x,s,p.z,scene,8);ball(1.3*s,0x4e9a51,p.x,2.7*s,p.z);ball(.9*s,0x66b35c,p.x+.5,3.5*s,p.z)});
+});
+
+// Tekneler
+const boats=[0,1,2,3].map(i=>{const g=new THREE.Group();
+box(1.8,.9,4.5,[0xffffff,0xe8590c,0xf2b84b,0x4c6ef5][i],0,0,0,g);
+const bow=mesh(new THREE.ConeGeometry(.9,1.8,4),0xffffff,0,0,3,g);bow.rotation.x=Math.PI/2;
+cyl(.08,.08,5,0x8a5a36,0,2.8,0,g,8);
+const s=mesh(new THREE.ConeGeometry(1.5,4,3),0xfffaf0,0,3.2,-.3,g);s.scale.x=.08;
+scene.add(g);return{g,r:58+i*11,a:i*1.7,v:.025-i*.003}});
+
+// Işıklar ve zaman modu
+const lampMat=new THREE.MeshBasicMaterial(),lamps=[];
+for(let i=0;i<6;i++){const a=i*Math.PI/3;
+[9,19].forEach(r=>{const q=polar(a,r).add(polar(a+Math.PI/2,1.7));cyl(.08,.1,2.6,0x34404a,q.x,1.3,q.z,scene,8);const m=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),lampMat);m.position.set(q.x,2.75,q.z);scene.add(m)});
+const l=new THREE.PointLight(0xffc36b,0,20);l.position.copy(polar(a,18,3.5));scene.add(l);lamps.push(l)}
+const MODLAR={gun:[0xbfe6ee,.7,0xfff0d6,.75,70,0],batim:[0xf4a582,.5,0xff8a4c,.65,18,.45],gece:[0x0b1630,.2,0x8fa8ff,.18,50,1]};
+const now={sky:new THREE.Color(0xbfe6ee),sc:new THREE.Color(0xfff0d6),h:.7,s:.75,y:70,n:0};
+const glass=Object.values(mats).filter(m=>m.color.getHex()===0x9fd8ee);glass.forEach(m=>m.userData.o=m.opacity);
+const screen=mat(0x74e0ff);screen.emissive.set(0x2a7f9c);
+function light(k){
+let m=$('zaman').value;
+if(m==='gercek'){const h=new Date().getHours();m=h>=8&&h<17?'gun':(h>=6&&h<8)||(h>=17&&h<19)?'batim':'gece'}
+const [sky,h,sc,si,y,n]=MODLAR[m],L=(a,b)=>a+(b-a)*k;
+now.sky.lerp(new THREE.Color(sky),k);now.sc.lerp(new THREE.Color(sc),k);
+now.h=L(now.h,h);now.s=L(now.s,si);now.y=L(now.y,y);now.n=L(now.n,n);
+scene.background=now.sky;scene.fog.color.copy(now.sky);hemi.intensity=now.h;sun.color.copy(now.sc);sun.intensity=now.s;sun.position.y=now.y;
+glass.forEach(g=>{g.emissive.set(0xffb642);g.emissiveIntensity=now.n;g.opacity=g.userData.o+now.n*.25});
+lamps.forEach(l=>l.intensity=now.n*1.4);lampMat.color.set(0x8a918f).lerp(new THREE.Color(0xffe08a),now.n);
+}
+
+// Veri
+const KEY='aurelia-v1';
+const VARS=[['Deniz','Strateji Direktörü',0,'#364fc7'],['Toprak','Kıdemli Tasarımcı',1,'#f76707'],['Sarp','Yazılım Mimarı',2,'#0c8599'],['Zeynep','İçerik Editörü',3,'#9c36b5'],['Sinan','Pazarlama Uzmanı',4,'#c2255c'],['Melis','Finans Yöneticisi',5,'#2f9e44'],['Eren','Frontend Geliştirici',2,'#1098ad'],['Ece','UX Tasarımcısı',1,'#ff922b'],['Kerem','Veri Analisti',0,'#5c7cfa'],['Ada','Sosyal Medya Uzmanı',4,'#f06595'],['Mert','Metin Yazarı',3,'#cc5de8']];
+const ISLER=[['Yol haritası çiziyor','Rapor hazırlıyor'],['Arayüz tasarlıyor','Logo çiziyor'],['Kod yazıyor','Hata ayıklıyor'],['Metin yazıyor','İçerik planlıyor'],['Kampanya kuruyor','Reklam inceliyor'],['Bütçe hesaplıyor','Fatura kontrol ediyor']];
+const SLOT=[[-3,-.7],[3,-.7],[0,-.7],[-3,2.8],[3,2.8],[0,2.8]];
+let saved=null,people=[],sel=null,follow=false,tween=null,paused=false,noSave=false;
+try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function save(){if(noSave)return;try{localStorage.setItem(KEY,JSON.stringify({zaman:$('zaman').value,people:people.map(({ad,unvan,dep,renk,done,eff,en,task})=>({ad,unvan,dep,renk,done,eff,en,task}))}))}catch(e){}}
+function log(m){const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' - '+m;$('akis').prepend(li);if($('akis').children.length>40)$('akis').lastChild.remove()}
+
+// Karakterler
+const chain=pts=>{const n=[];pts.forEach(v=>n.push({v,back:n.slice().reverse()}));return n};
+const loc=(dep,x,z)=>{const a=dep*Math.PI/3;return V(x,0,z).applyAxisAngle(V(0,1,0),a+Math.PI).add(polar(a,27))};
+function create(d){
+let slot=0;while(people.some(q=>q.dep===d.dep&&q.slot===slot))slot++;
+if(slot>=SLOT.length)return null;
+const [x,z]=SLOT[slot],desk=new THREE.Group();bld[d.dep].add(desk);
+box(2,.15,1,0xb98a5a,x,1.2,z-1.2,desk);[-.85,.85].forEach(dx=>box(.12,1.1,.8,0x555f66,x+dx,.65,z-1.2,desk));
+box(1.1,.7,.08,0x222b33,x,1.77,z-1.5,desk);box(.96,.57,.02,0x74e0ff,x,1.77,z-1.45,desk);
+box(.8,.12,.8,RENK[d.dep],x,.75,z,desk);box(.8,.9,.1,RENK[d.dep],x,1.25,z+.42,desk);
+const g=new THREE.Group(),body=new THREE.Group();g.add(body);scene.add(g);
+const renk=parseInt(d.renk.slice(1),16),sac=[0x3b2416,0x151515,0x6b3f1d,0xd9a441][d.ad.length%4];
+cyl(.42,.55,1.1,renk,0,1.35,0,body,16);ball(.5,0xf2c29b,0,2.35,0,body);
+mesh(new THREE.SphereGeometry(.54,16,10,0,Math.PI*2,0,1.3),sac,0,2.4,-.04,body).rotation.x=-.25;
+[-.17,.17].forEach(e=>ball(.065,0x222222,e,2.37,.47,body));
+const limb=(lx,y,c)=>{const q=new THREE.Group();q.position.set(lx,y,0);cyl(.13,.13,.85,c,0,-.42,0,q,8);body.add(q);return q};
+const p={done:0,eff:85,en:90,task:'',...d,slot,g,body,desk,path:[],mode:'work',next:'work',t:rnd(3,25),legs:[limb(-.22,.85,0x34404a),limb(.22,.85,0x34404a)],arms:[limb(-.55,1.8,renk),limb(.55,1.8,renk)],phase:rnd(0,6)};
+const nodes=dest(p,'work');p.prev=nodes[nodes.length-1];g.position.copy(p.prev.v);g.rotation.y=p.face=d.dep*Math.PI/3;
+p.is=p.task||sec_(ISLER[p.dep]);g.traverse(o=>o.userData.p=p);
+p.tag=label('<b></b><span></span>','',g,3.4);p.tag.firstChild.textContent=p.ad;
+const btn=p.btn=document.createElement('button');btn.className='kisi';btn.innerHTML='<i></i><b></b><small></small><small></small>';
+const c=btn.children;c[0].style.background=p.renk;c[1].textContent=p.ad;c[2].textContent=p.unvan;
+btn.onclick=()=>select(p);$('liste').appendChild(btn);people.push(p);return p;
+}
+function dest(p,mode){
+const k=Math.random()*6|0,a=k*Math.PI/3,c=a+Math.PI/6;
+if(mode==='work'){const [x,z]=SLOT[p.slot],h=p.dep*Math.PI/3;return chain([polar(h,14),loc(p.dep,0,7),loc(p.dep,x,z>0?4:1.4),loc(p.dep,x,z)])}
+if(mode==='meet')return chain([polar(a,14),polar(rnd(0,6.28),rnd(1,3.8))]);
+if(mode==='break')return chain([polar(c,14),Math.random()<.5?polar(c+rnd(-.06,.06),15.9):polar(c,11.5)]);
+return chain([polar(a,14),polar(a,rnd(14,19))]);
+}
+function go(p,mode){
+const out=dest(p,mode),mid=p.path.length>0,off=p.prev.back.length||(mid&&p.path[0].back.length);
+const ret=!off?[]:mid?[p.prev,...p.prev.back]:p.prev.back;
+const s=ret.length?ret[ret.length-1].v:p.g.position,sa=Math.atan2(s.x,s.z),to=Math.atan2(out[0].v.x,out[0].v.z);
+const d=Math.atan2(Math.sin(to-sa),Math.cos(to-sa)),n=Math.ceil(Math.abs(d)/.25),arc=[];
+for(let i=1;i<=n;i++)arc.push({v:polar(sa+d*i/n,14),back:[]});
+p.path=[...ret,...arc,...(n?[]:[out[0]]),...out.slice(1)];p.next=mode;p.mode='walk';
+p.is={work:'Masasına gidiyor',meet:'Toplantıya gidiyor',break:'Molaya çıkıyor',stroll:'Yürüyüşte'}[mode];
+}
+function arrive(p){
+p.mode=p.next;p.t=p.manual?rnd(35,50):p.mode==='work'?rnd(15,30):p.mode==='stroll'?1:rnd(9,16);p.manual=false;
+p.is={work:p.task||sec_(ISLER[p.dep]),meet:Math.random()<.5?'Sunumda':'Toplantıda',break:'Mola Verdi',stroll:'Yürüyüşte'}[p.mode];
+p.face=p.mode==='work'?p.dep*Math.PI/3:p.mode==='meet'?Math.atan2(-p.g.position.x,-p.g.position.z):p.face+Math.PI;
+log(p.ad+{work:' masasında çalışmaya başladı',meet:' toplantıya katıldı',break:' mola verdi',stroll:' yürüyüş yapıyor'}[p.mode]);
+}
+function update(p,dt,t){
+const g=p.g,walk=p.mode==='walk';
+if(walk){
+const h=p.path[0],d=h.v.clone().sub(g.position),l=d.length(),step=4*dt;
+if(l>.01)p.face=Math.atan2(d.x,d.z);
+if(l<=step){g.position.copy(h.v);p.prev=h;p.path.shift();if(!p.path.length)arrive(p)}else g.position.addScaledVector(d,step/l);
+p.en=Math.max(5,p.en-dt*.4);
+}else{
+p.t-=dt;p.en=Math.min(100,Math.max(5,p.en+dt*(p.mode==='break'?2.5:-.4)));
+if(p.t<0){
+if(p.mode==='work'){p.done++;log(p.ad+(p.task?` "${p.task}" görevini tamamladı`:' yeni bir görev tamamladı'));p.task=''}
+const r=Math.random();
+go(p,p.en<35?'break':p.mode==='stroll'&&r<.5?'stroll':p.mode!=='work'?'work':r<.3?'meet':r<.6?'break':'stroll');
+}
+}
+const r=p.face-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*8);
+const now_=p.mode,sit=now_==='work',w=now_==='walk',s=Math.sin(t*9+p.phase);
+p.body.position.y=sit?0:w?Math.abs(s)*.12:0;
+p.legs.forEach((m,k)=>m.rotation.x=w?s*(k?-.7:.7):sit?-1.45:0);
+p.arms.forEach((m,k)=>m.rotation.x=w?s*(k?.6:-.6):sit?-1.2+Math.sin(t*14+k*3)*.12:now_==='meet'?-Math.max(0,Math.sin(t*2.5+p.phase+k*2)):0);
+}
+
+// Arayüz ve kamera
+const last=V(0,0,0),HOMET=V(0,0,0);
+function fly(pos,target){tween={p:camera.position.clone(),t:controls.target.clone(),pos,target,k:0}}
+function select(p){
+sel=p;follow=true;last.copy(p.g.position);$('sag').style.display='block';$('gorev').value='';$('sil').textContent='Çalışanı Sil';
+const tg=p.g.position.clone().setY(1.5);fly(tg.clone().add(polar(Math.atan2(-tg.x,-tg.z)+.35,11,8)),tg);ui();
+}
+function close(){sel=null;follow=false;$('sag').style.display='none';ui()}
+function ui(){
+const q=$('ara').value.toLocaleLowerCase('tr'),f=$('filtre').value;
+$('sayi').textContent='Toplam çalışan: '+people.length;
+people.forEach(p=>{
+p.btn.lastChild.textContent=p.is;p.tag.lastChild.textContent=p.is;p.btn.classList.toggle('secili',p===sel);
+p.btn.style.display=(p.ad+' '+p.unvan).toLocaleLowerCase('tr').includes(q)&&(f===''||+f===p.dep)?'':'none';
+});
+if(!sel)return;
+$('kAd').textContent=sel.ad;$('kGorev').textContent=sel.unvan;$('kDep').textContent=DEPS[sel.dep];$('kIs').textContent=sel.is;$('v0').textContent=sel.done;
+[sel.eff,sel.en].forEach((v,k)=>{$('v'+(k+1)).textContent='%'+Math.round(v);$('p'+(k+1)).value=v});
+}
+DEPS.forEach((d,i)=>{$('filtre').add(new Option(d,i));$('fDep').add(new Option(d,i))});
+if(saved&&saved.zaman)$('zaman').value=saved.zaman;
+(saved&&Array.isArray(saved.people)?saved.people:VARS.map(([ad,unvan,dep,renk])=>({ad,unvan,dep,renk,done:rnd(8,30)|0,eff:rnd(78,96),en:rnd(60,100)}))).forEach(create);
+$('ara').oninput=$('filtre').onchange=ui;
+$('zaman').onchange=save;
+$('ekle').onclick=()=>$('form').style.display=$('form').style.display==='block'?'none':'block';
+$('form').onsubmit=e=>{e.preventDefault();
+const ad=$('fAd').value.trim(),unvan=$('fUnvan').value.trim();if(!ad||!unvan)return;
+const p=create({ad,unvan,dep:+$('fDep').value,renk:$('fRenk').value});
+if(!p){log('Bu departmanda boş masa yok (en fazla 6 kişi)');$('log').open=true;return}
+e.target.reset();e.target.style.display='none';$('ara').value=$('filtre').value='';log(p.ad+' ekibe katıldı');save();select(p)};
+$('komut').onchange=e=>{const m=e.target.value;e.target.value='';if(sel&&m){sel.manual=true;go(sel,m);ui();save()}};
+$('gForm').onsubmit=e=>{e.preventDefault();const v=$('gorev').value.trim();if(!sel||!v)return;
+sel.task=v;$('gorev').value='';log(sel.ad+` için yeni görev: ${v}`);
+if(sel.mode==='work'){sel.is=v;sel.t=rnd(25,40)}else{sel.manual=true;go(sel,'work')}ui();save()};
+$('sil').onclick=e=>{if(e.target.textContent==='Çalışanı Sil'){e.target.textContent='Silmek için tekrar tıklayın';return}
+const p=sel;scene.remove(p.g);bld[p.dep].remove(p.desk);p.btn.remove();p.tag.remove();
+labels.splice(labels.findIndex(l=>l.d===p.tag),1);people=people.filter(q=>q!==p);log(p.ad+' ekipten ayrıldı');close();save()};
+$('sifirla').onclick=e=>{if(e.target.textContent==='Varsayılana Dön'){e.target.textContent='Onaylamak için tekrar tıklayın';setTimeout(()=>e.target.textContent='Varsayılana Dön',3000);return}
+noSave=true;try{localStorage.removeItem(KEY)}catch(x){}location.reload()};
+$('takip').onclick=close;
+const zoom=f=>{const o=camera.position.clone().sub(controls.target);o.setLength(THREE.MathUtils.clamp(o.length()*f,8,180));fly(controls.target.clone().add(o),controls.target.clone())};
+$('yakin').onclick=()=>zoom(.7);$('uzak').onclick=()=>zoom(1.4);
+$('don').onclick=()=>$('don').classList.toggle('acik',controls.autoRotate=!controls.autoRotate);
+$('tum').onclick=()=>{close();fly(HOME.clone(),HOMET.clone())};
+$('dur').onclick=()=>{paused=!paused;$('dur').textContent=paused?'Devam Et':'Simülasyonu Duraklat';$('dur').classList.toggle('acik',paused)};
+const ray=new THREE.Raycaster(),el=renderer.domElement;let down;
+el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];tween=null});
+el.addEventListener('wheel',()=>tween=null);
+el.addEventListener('pointerup',e=>{
+if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+const hit=ray.intersectObjects(people.map(p=>p.g),true)[0];if(hit)select(hit.object.userData.p)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+if(innerWidth<900)$('log').open=false;
+setInterval(()=>{if(!paused)people.forEach(p=>p.eff=THREE.MathUtils.clamp(p.eff+rnd(-1.5,1.5),65,99));ui()},700);
+setInterval(save,3000);addEventListener('beforeunload',save);
+log('Aurelia Adası’nda gün başladı');ui();light(1);
+
+const clock=new THREE.Clock(),v=V(0,0,0),sp=seaGeo.attributes.position;let t=0;
+(function loop(){
+requestAnimationFrame(loop);
+const real=Math.min(clock.getDelta(),.05),dt=paused?0:real;t+=dt;
+if(!paused||$('zaman').value!=='gercek')light(Math.min(1,real*2));
+for(let i=0;i<sp.count;i++)sp.setY(i,Math.sin(sp.getX(i)*.12+t)*.35+Math.cos(sp.getZ(i)*.15+t*1.3)*.3);
+sp.needsUpdate=true;
+jets.forEach((j,i)=>j.scale.y=1+Math.sin(t*5+i)*.2);
+boats.forEach((b,i)=>{b.a+=b.v*dt;b.g.position.copy(polar(b.a,b.r,-1.6+Math.sin(t*1.5+i)*.2));b.g.rotation.set(0,b.a+Math.PI/2,Math.sin(t+i)*.05)});
+if(!paused)people.forEach(p=>update(p,dt,t));
+if(follow&&sel){
+const d=sel.g.position.clone().sub(last);last.copy(sel.g.position);
+camera.position.add(d);controls.target.add(d);
+if(tween)[tween.p,tween.t,tween.pos,tween.target].forEach(x=>x.add(d));
+}
+if(tween){
+tween.k=Math.min(1,tween.k+real/1.2);const e=tween.k*tween.k*(3-2*tween.k);
+camera.position.lerpVectors(tween.p,tween.pos,e);controls.target.lerpVectors(tween.t,tween.target,e);
+if(tween.k===1)tween=null;
+}
+controls.update();renderer.render(scene,camera);
+labels.forEach(l=>{
+l.obj.getWorldPosition(v);v.y+=l.h;
+l.d.classList.toggle('uzak',camera.position.distanceTo(v)>75);v.project(camera);
+l.d.style.display=v.z<1?'':'none';
+l.d.style.transform=`translate(${(v.x+1)*innerWidth/2}px,${(1-v.y)*innerHeight/2}px) translate(-50%,-100%)`;
+});
+})();
+</script>
+</body>
+</html>
